@@ -374,6 +374,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   const [recoveryInput, setRecoveryInput] = useState('');
   const [newPin, setNewPin] = useState('');
   const [confirmNewPin, setConfirmNewPin] = useState('');
+  const [pinShakeKey, setPinShakeKey] = useState(0);
   const [nowMs, setNowMs] = useState(Date.now());
 
   const lockedUntil = settings.lockoutUntil ?? 0;
@@ -435,6 +436,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
           lockoutUntil,
         });
         if (settings.soundEffectsEnabled !== false) playPinError();
+        setPinShakeKey((k) => k + 1);
         setPin('');
         setError(
           shouldLock
@@ -603,17 +605,25 @@ export const LockScreen: React.FC<LockScreenProps> = ({
 
         {!recoveryMode ? (
           <>
-            <div className="flex items-center justify-center gap-3.5 my-5">
-              {Array.from({ length: expectedPinLength }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className={`w-4 h-4 rounded-full border transition-colors ${
-                    idx < pin.length
-                      ? 'bg-[var(--paid-bg)] border-[var(--paid-bg)]'
-                      : 'bg-[var(--surface-sub)] border-[var(--border-subtle)]'
-                  }`}
-                />
-              ))}
+            <div
+              key={`pin-row-${pinShakeKey}`}
+              className={`flex items-center justify-center gap-3.5 my-5 ${
+                pinShakeKey > 0 ? 'hb-pin-shake' : ''
+              }`}
+            >
+              {Array.from({ length: expectedPinLength }).map((_, idx) => {
+                const filled = idx < pin.length;
+                return (
+                  <div
+                    key={`${idx}-${filled ? 'on' : 'off'}`}
+                    className={`w-4 h-4 rounded-full border transition-colors ${
+                      filled
+                        ? 'hb-pin-dot-fill bg-[var(--paid-bg)] border-[var(--paid-bg)] shadow-[0_0_10px_rgba(0,208,132,0.55)]'
+                        : 'bg-[var(--surface-sub)] border-[var(--border-subtle)]'
+                    }`}
+                  />
+                );
+              })}
             </div>
             {expectedPinLength > 4 && (
               <p className="text-[11px] text-[var(--text-muted)] text-center -mt-2 mb-3">

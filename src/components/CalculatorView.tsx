@@ -459,25 +459,25 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100dvh-7.25rem)] lg:min-h-0 flex flex-col justify-between gap-2 max-w-md mx-auto">
+    <div className="min-h-[calc(100dvh-7.5rem)] lg:min-h-0 flex flex-col justify-between gap-2.5 max-w-md mx-auto">
       {/* Compact Header */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
               aria-label={t('হোমে ফিরুন', 'Back to Home')}
-              className="min-h-[38px] min-w-[38px] rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-main)] shrink-0 cursor-pointer"
+              className="min-h-[42px] min-w-[42px] rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-main)] shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
           <div className="min-w-0">
-            <h1 className="text-lg font-bold text-[var(--text-main)] truncate leading-tight">
+            <h1 className="text-lg sm:text-xl font-bold text-[var(--text-main)] truncate leading-tight">
               {t('স্মার্ট ক্যালকুলেটর', 'Smart Calculator')}
             </h1>
-            <p className="text-[11px] text-[var(--text-muted)] truncate">
+            <p className="text-xs text-[var(--text-muted)] truncate">
               {t('হিসাব করে সরাসরি খাতায় পাঠান', 'Calculate and send straight to ledger')}
             </p>
           </div>
@@ -488,20 +488,29 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           onClick={() => setHistoryOpen(true)}
           aria-label={t('হিসাবের তালিকা', 'History')}
           title={t('হিসাবের তালিকা', 'History')}
-          className="relative min-h-[38px] min-w-[38px] px-2.5 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] text-[var(--text-body)] flex items-center justify-center gap-1 shrink-0 cursor-pointer"
+          className="relative min-h-[42px] min-w-[42px] px-3 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] text-[var(--text-body)] flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
         >
           <History className="w-4 h-4" />
           {history.length > 0 && (
-            <span className="text-[11px] font-bold text-[var(--accent-text)] tabular-nums">
+            <span className="text-xs font-bold text-[var(--accent-text)] tabular-nums">
               {formatDigits(history.length)}
             </span>
           )}
         </button>
       </div>
 
-      {/* Flexible Display Screen */}
-      <div className="flex-1 min-h-[96px] bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-2">
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+      {/* Balanced Display Screen */}
+      <div className="relative overflow-hidden flex-1 min-h-[124px] bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-[#00D084]/12 blur-2xl"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#35E6A0]/45 to-transparent"
+        />
+
+        <div className="relative z-10 flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
           <span>{t('চলতি হিসাব', 'Expression')}</span>
           {history.length > 0 && (
             <button
@@ -511,22 +520,23 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
                 setExpression(String(history[0].result));
                 setJustEvaluated(true);
               }}
-              className="text-[11px] text-[var(--accent-text)] hover:underline truncate max-w-[180px] cursor-pointer tabular-nums"
+              className="text-xs text-[var(--accent-text)] hover:underline truncate max-w-[190px] cursor-pointer tabular-nums"
             >
               {t('সর্বশেষ:', 'Last:')} ৳{formatNumberDisplay(history[0].result, isEn)}
             </button>
           )}
         </div>
 
-        <div className="space-y-1 my-auto">
+        <div className="relative z-10 space-y-1.5 my-auto">
           {/* Expression line */}
-          <div className="min-h-[20px] text-right text-sm sm:text-base text-[var(--text-body)] tabular-nums break-all leading-snug">
+          <div className="min-h-[24px] text-right text-base sm:text-lg text-[var(--text-body)] tabular-nums break-all leading-snug">
             {expression ? formatPrettyExpression(expression, isEn) : formatDigits('0')}
           </div>
 
           {/* Live Result line */}
           <div
-            className={`text-right text-3xl sm:text-4xl font-bold tabular-nums break-all leading-tight ${
+            key={`${expression}-${justEvaluated ? 'eq' : 'live'}`}
+            className={`hb-num-pop text-right text-4xl sm:text-5xl font-bold tabular-nums break-all leading-tight ${
               isError ? 'text-[var(--due-text)]' : 'text-[var(--text-main)]'
             }`}
           >
@@ -538,13 +548,13 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
       </div>
 
       {/* Send to Ledger Controls directly above Keypad */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           data-ripple="due"
           onClick={() => handleSendAction('BAKI')}
           disabled={!canSendToLedger}
-          className="press-btn min-h-[44px] px-3 rounded-2xl bg-[var(--due-soft)] hover:opacity-90 disabled:opacity-40 border border-[var(--due-border)] text-[var(--due-text)] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+          className="press-btn min-h-[48px] px-3.5 rounded-2xl bg-[var(--due-soft)] hover:brightness-105 disabled:opacity-45 border border-[var(--due-border)] text-[var(--due-text)] text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4 shrink-0" />
           <span className="truncate">{t('বাকিতে পাঠান', 'Send as Due')}</span>
@@ -554,7 +564,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           data-ripple="paid"
           onClick={() => handleSendAction('JOMA')}
           disabled={!canSendToLedger}
-          className="press-btn min-h-[44px] px-3 rounded-2xl bg-[var(--paid-soft)] hover:opacity-90 disabled:opacity-40 border border-[var(--paid-border)] text-[var(--paid-text)] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+          className="press-btn min-h-[48px] px-3.5 rounded-2xl bg-[var(--paid-soft)] hover:brightness-105 disabled:opacity-45 border border-[var(--paid-border)] text-[var(--paid-text)] text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Minus className="w-4 h-4 shrink-0" />
           <span className="truncate">{t('জমায় পাঠান', 'Send as Paid')}</span>
@@ -562,12 +572,12 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
       </div>
 
       {/* 4x5 Calculator Keypad right above bottom navigation */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl sm:rounded-3xl p-2 sm:p-2.5 grid grid-cols-4 gap-1.5 sm:gap-2">
+      <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-2.5 sm:p-3 grid grid-cols-4 gap-2">
         <button
           type="button"
           data-ripple="due"
           onClick={handleClear}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--due-soft)] hover:opacity-90 border border-[var(--due-border)] text-sm sm:text-base font-bold text-[var(--due-text)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--due-soft)] hover:opacity-90 border border-[var(--due-border)] text-base sm:text-lg font-bold text-[var(--due-text)] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           AC
         </button>
@@ -576,7 +586,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           data-ripple="soft"
           onClick={handleBackspace}
           aria-label={t('এক ঘর মুছুন', 'Backspace')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-[var(--text-main)] flex items-center justify-center cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-[var(--text-main)] flex items-center justify-center cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           <Delete className="w-5 h-5" />
         </button>
@@ -584,7 +594,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="advance"
           onClick={handlePercent}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-base sm:text-lg font-bold text-[var(--advance-text)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-lg sm:text-xl font-bold text-[var(--advance-text)] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           %
         </button>
@@ -592,7 +602,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="paid"
           onClick={() => handleOperator('/')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--paid-text)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--paid-soft)]/60 hover:bg-[var(--paid-soft)] border border-[var(--paid-border)]/45 text-2xl font-semibold text-[var(--paid-text)] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           ÷
         </button>
@@ -603,7 +613,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             type="button"
             data-ripple="soft"
             onClick={() => handleDigit(d)}
-            className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-lg sm:text-xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer"
+            className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
           >
             {formatDigits(d)}
           </button>
@@ -612,7 +622,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="paid"
           onClick={() => handleOperator('*')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--paid-text)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--paid-soft)]/60 hover:bg-[var(--paid-soft)] border border-[var(--paid-border)]/45 text-2xl font-semibold text-[var(--paid-text)] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           ×
         </button>
@@ -623,7 +633,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             type="button"
             data-ripple="soft"
             onClick={() => handleDigit(d)}
-            className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-lg sm:text-xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer"
+            className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
           >
             {formatDigits(d)}
           </button>
@@ -632,7 +642,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="paid"
           onClick={() => handleOperator('-')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--paid-text)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--paid-soft)]/60 hover:bg-[var(--paid-soft)] border border-[var(--paid-border)]/45 text-2xl font-semibold text-[var(--paid-text)] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           −
         </button>
@@ -643,7 +653,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             type="button"
             data-ripple="soft"
             onClick={() => handleDigit(d)}
-            className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-lg sm:text-xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer"
+            className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
           >
             {formatDigits(d)}
           </button>
@@ -652,7 +662,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="paid"
           onClick={() => handleOperator('+')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--paid-text)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--paid-soft)]/60 hover:bg-[var(--paid-soft)] border border-[var(--paid-border)]/45 text-2xl font-semibold text-[var(--paid-text)] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           +
         </button>
@@ -661,7 +671,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="soft"
           onClick={() => handleDigit('00')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-base sm:text-lg font-semibold text-[var(--text-main)] tabular-nums cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-lg sm:text-xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           {formatDigits('00')}
         </button>
@@ -669,7 +679,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="soft"
           onClick={() => handleDigit('0')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-lg sm:text-xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-semibold text-[var(--text-main)] tabular-nums cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           {formatDigits('0')}
         </button>
@@ -677,7 +687,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="soft"
           onClick={() => handleDigit('.')}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xl sm:text-2xl font-bold text-[var(--text-main)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--surface-sub)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-2xl font-bold text-[var(--text-main)] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           .
         </button>
@@ -685,7 +695,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           type="button"
           data-ripple="soft"
           onClick={handleEquals}
-          className="press-btn h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[var(--paid-bg)] hover:bg-[var(--paid-bg-hover)] text-xl sm:text-2xl font-bold text-[var(--paid-on-bg)] cursor-pointer"
+          className="press-btn h-14 sm:h-15 rounded-2xl bg-[var(--paid-bg)] hover:bg-[var(--paid-bg-hover)] text-2xl font-bold text-[var(--paid-on-bg)] cursor-pointer shadow-[0_6px_16px_-4px_rgba(0,208,132,0.45)]"
         >
           =
         </button>

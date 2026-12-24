@@ -292,6 +292,24 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
       return;
     }
 
+    if (
+      cleanDownloadUrl &&
+      /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/]+\/(actions|blob|tree|commit|releases\/tag)\b/i.test(
+        cleanDownloadUrl
+      )
+    ) {
+      onNotify(
+        'error',
+        t(
+          'এটি সরাসরি .zip ডাউনলোড লিংক নয় (GitHub পেজের লিংক)। উপরের বক্সে username/repo লিখে "v' +
+            CURRENT_APP_VERSION +
+            ' ও লিংক বসাও" চাপুন।',
+          'This is a GitHub webpage URL, not a direct .zip download link. Use the Quick GitHub OTA Link Builder above.'
+        )
+      );
+      return;
+    }
+
     const nextCfg: GlobalAppConfig = {
       ...cfg,
       latestAppVersion: cleanVersion.slice(0, 24),

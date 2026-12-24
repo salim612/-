@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Calendar,
   Camera,
   ChevronRight,
   Phone,
@@ -258,14 +259,24 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
       </div>
 
       {/* Filter Switcher */}
-      <div className="grid grid-cols-3 gap-1.5 p-1 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl">
+      <div className="relative grid grid-cols-3 p-1 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl">
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-xl border transition-transform duration-200 ease-out ${
+            filterMode === 'due'
+              ? 'translate-x-full bg-[var(--due-soft)] border-[var(--due-border)]'
+              : filterMode === 'archived'
+              ? 'translate-x-[200%] bg-[var(--warn-soft)] border-[var(--warn-border)]'
+              : 'translate-x-0 bg-[var(--surface-sub)] border-[var(--border-subtle)]'
+          }`}
+        />
         <button
           type="button"
           onClick={() => setFilterMode('all')}
-          className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+          className={`relative z-10 py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
             filterMode === 'all'
-              ? 'bg-[var(--surface-sub)] text-[var(--text-main)] border border-[var(--border-subtle)]'
-              : 'text-[var(--text-body)] hover:text-[var(--text-main)] border border-transparent'
+              ? 'text-[var(--text-main)]'
+              : 'text-[var(--text-body)] hover:text-[var(--text-main)]'
           }`}
         >
           {t(`সব (${formatDigits(activeCount)})`, `All (${formatDigits(activeCount)})`)}
@@ -273,10 +284,10 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         <button
           type="button"
           onClick={() => setFilterMode('due')}
-          className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+          className={`relative z-10 py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
             filterMode === 'due'
-              ? 'bg-[var(--due-soft)] text-[var(--due-text)] border border-[var(--due-border)]'
-              : 'text-[var(--text-body)] hover:text-[var(--text-main)] border border-transparent'
+              ? 'text-[var(--due-text)]'
+              : 'text-[var(--text-body)] hover:text-[var(--text-main)]'
           }`}
         >
           {t(`বাকি (${formatDigits(dueCount)})`, `Due (${formatDigits(dueCount)})`)}
@@ -284,10 +295,10 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         <button
           type="button"
           onClick={() => setFilterMode('archived')}
-          className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+          className={`relative z-10 py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
             filterMode === 'archived'
-              ? 'bg-[var(--warn-soft)] text-[var(--warn-text)] border border-[var(--warn-border)]'
-              : 'text-[var(--text-body)] hover:text-[var(--text-main)] border border-transparent'
+              ? 'text-[var(--warn-text)]'
+              : 'text-[var(--text-body)] hover:text-[var(--text-main)]'
           }`}
         >
           {t(`আর্কাইভ (${formatDigits(archivedCount)})`, `Archived (${formatDigits(archivedCount)})`)}
@@ -344,7 +355,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {filteredCustomers.map((customer) => {
+          {filteredCustomers.map((customer, idx) => {
             const bal = balancesMap.get(customer.id);
             const baki = bal?.bakiPoisha ?? 0;
             const adv = bal?.advancePoisha ?? 0;
@@ -359,7 +370,8 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                   if (e.key === 'Enter' || e.key === ' ') onSelectCustomer(customer.id);
                 }}
                 data-ripple="soft"
-                className="press-card bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] hover:border-[var(--paid-border)] rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3"
+                style={{ animationDelay: `${Math.min(idx, 8) * 32}ms` }}
+                className="press-card stagger-item bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] hover:border-[var(--paid-border)] rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <CustomerAvatar
@@ -592,13 +604,16 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                     'Expected Payment Date (Optional Reminder)'
                   )}
                 </label>
-                <input
-                  type="date"
-                  min={todayYmd}
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full bg-[var(--surface-sub)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--paid-bg)]"
-                />
+                <div className="relative">
+                  <Calendar className="w-4 h-4 text-[var(--text-muted)] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="date"
+                    min={todayYmd}
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    className="hb-date-input w-full bg-[var(--surface-sub)] border border-[var(--border-subtle)] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--paid-bg)]"
+                  />
+                </div>
               </div>
 
               <div className="flex gap-3 pt-2">

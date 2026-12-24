@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Download, FileText } from 'lucide-react';
+import { ArrowLeft, Calendar, Download, FileText } from 'lucide-react';
 import { Customer, CustomerBalanceSummary, Transaction } from '../types/ledger';
 import { exportReportPdf } from '../utils/exportReports';
 import {
@@ -243,7 +243,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       </div>
 
       {/* Mode Tabs */}
-      <div className="grid grid-cols-4 gap-1 p-1 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl">
+      <div className="relative grid grid-cols-4 p-1 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl">
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-xl bg-[var(--surface-sub)] border border-[var(--paid-border)] transition-transform duration-200 ease-out ${
+            mode === 'weekly'
+              ? 'translate-x-0'
+              : mode === 'monthly'
+              ? 'translate-x-full'
+              : mode === 'all'
+              ? 'translate-x-[200%]'
+              : 'translate-x-[300%]'
+          }`}
+        />
         {(
           [
             { id: 'weekly', label: t('সাপ্তাহিক', 'Weekly') },
@@ -256,9 +268,9 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             key={tab.id}
             type="button"
             onClick={() => setMode(tab.id)}
-            className={`px-2 py-2.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`relative z-10 px-2 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
               mode === tab.id
-                ? 'bg-[var(--surface-sub)] text-[var(--paid-text)] border border-[var(--paid-border)]'
+                ? 'text-[var(--paid-text)]'
                 : 'text-[var(--text-body)] hover:text-[var(--text-main)]'
             }`}
           >
@@ -275,13 +287,16 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               <label className="block text-xs text-[var(--text-body)] mb-1">
                 {t('তারিখ নির্বাচন করুন', 'Select Date')}
               </label>
-              <input
-                type="date"
-                max={todayYmd}
-                value={dailyDate}
-                onChange={(e) => setDailyDate(e.target.value)}
-                className="bg-[var(--surface-sub)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-2 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--paid-bg)]"
-              />
+              <div className="relative">
+                <Calendar className="w-4 h-4 text-[var(--text-muted)] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="date"
+                  max={todayYmd}
+                  value={dailyDate}
+                  onChange={(e) => setDailyDate(e.target.value)}
+                  className="hb-date-input w-full sm:w-auto bg-[var(--surface-sub)] border border-[var(--border-subtle)] rounded-xl pl-10 pr-4 py-2 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--paid-bg)]"
+                />
+              </div>
             </div>
           )}
 
@@ -326,14 +341,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
       {/* Summary Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-        {summaryRows.map((item) => (
+        {summaryRows.map((item, idx) => (
           <div
             key={item.label}
-            className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl p-4"
+            style={{ animationDelay: `${idx * 35}ms` }}
+            className="stagger-item bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl p-4"
           >
-            <div className="text-xs text-[var(--text-body)]">{item.label}</div>
+            <div className="text-xs font-medium text-[var(--text-body)]">{item.label}</div>
             <div
-              className={`text-lg font-bold tabular-nums mt-1 ${
+              className={`text-lg sm:text-xl font-bold tabular-nums mt-1 ${
                 item.valueClass ?? 'text-[var(--text-main)]'
               }`}
             >

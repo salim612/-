@@ -1,4 +1,4 @@
-export const CURRENT_APP_VERSION = '2.4.0';
+export const CURRENT_APP_VERSION = '2.5.0';
 export const SEMVER_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 
 /**

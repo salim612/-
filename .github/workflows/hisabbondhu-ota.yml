@@ -32,7 +32,7 @@ jobs:
 
           VERSION=$(grep -oE "CURRENT_APP_VERSION\s*=\s*'[^']+'" "$VER_FILE" | sed -E "s/.*'([^']+)'.*/\1/" || true)
           if [ -z "$VERSION" ]; then
-            VERSION="2.4.0"
+            VERSION="2.5.0"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
@@ -41,6 +41,7 @@ jobs:
           npm install --legacy-peer-deps --no-audit --no-fund
           DISABLE_PWA=true npm run build
           test -f dist/index.html
+          rm -rf dist/assets/aistudio
 
           rm -f "$ROOT_DIR/HisabBondhu-OTA.zip"
           (cd dist && zip -r "$ROOT_DIR/HisabBondhu-OTA.zip" .)

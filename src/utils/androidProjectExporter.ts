@@ -7,7 +7,7 @@ export interface AndroidExportOptions {
   adMobAppId?: string;
 }
 
-const APP_VERSION_CODE = 5;
+const APP_VERSION_CODE = 6;
 const APP_VERSION_NAME = CURRENT_APP_VERSION;
 const ANDROID_PACKAGE = 'com.hisabbondhu';
 
@@ -50,6 +50,7 @@ jobs:
             cd web
             npm install --legacy-peer-deps --no-audit --no-fund
             DISABLE_PWA=true npm run build
+            rm -rf dist/assets/aistudio
             cd ..
             rm -rf app/src/main/assets
             mkdir -p app/src/main/assets

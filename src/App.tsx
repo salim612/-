@@ -1302,9 +1302,9 @@ function AppContent() {
                   type="button"
                   data-ripple="paid"
                   onClick={() => handleNavClick(item.id)}
-                  className={`press-btn w-full min-h-[46px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold cursor-pointer ${
+                  className={`press-btn relative w-full min-h-[46px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold cursor-pointer ${
                     isActive
-                      ? 'bg-[var(--surface-sub)] text-[var(--accent-text)] border border-[var(--paid-border)]'
+                      ? 'bg-[var(--surface-sub)] text-[var(--accent-text)] border border-[var(--paid-border)] shadow-[inset_3px_0_0_0_var(--paid-bg)]'
                       : 'text-[var(--text-body)] hover:text-[var(--text-main)] hover:bg-[var(--surface-sub)]/60 border border-transparent'
                   }`}
                 >
@@ -1528,7 +1528,7 @@ function AppContent() {
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label={t('নিচের মেনু', 'Bottom Navigation')}
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--surface-card)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] pb-safe"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--surface-card)]/95 backdrop-blur-xl border-t border-[var(--border-subtle)] shadow-[0_-10px_28px_-14px_rgba(0,208,132,0.2)] pb-safe"
       >
         <div className="max-w-lg mx-auto h-16 px-1.5 grid grid-cols-5 items-center gap-0.5">
           {(() => {
@@ -1544,6 +1544,12 @@ function AppContent() {
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
+                {isHome && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-[var(--paid-bg)] shadow-[0_0_8px_rgba(0,208,132,0.7)]"
+                  />
+                )}
                 <span className="nav-tab-content flex flex-col items-center justify-center gap-1">
                   <Home
                     key={isHome ? 'home-on' : 'home-off'}
@@ -1575,6 +1581,12 @@ function AppContent() {
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
+                {isCalc && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-[var(--paid-bg)] shadow-[0_0_8px_rgba(0,208,132,0.7)]"
+                  />
+                )}
                 <span className="nav-tab-content flex flex-col items-center justify-center gap-1">
                   <Calculator
                     key={isCalc ? 'calc-on' : 'calc-off'}
@@ -1605,7 +1617,7 @@ function AppContent() {
                 })
               }
               aria-label={t('নতুন হিসাব যোগ করুন', 'Add New Entry')}
-              className="press-btn w-12 h-12 rounded-2xl bg-[var(--paid-bg)] hover:bg-[var(--paid-bg-hover)] text-[var(--paid-on-bg)] shadow-md flex items-center justify-center cursor-pointer"
+              className="press-btn hb-plus-glow w-12 h-12 rounded-2xl bg-[var(--paid-bg)] hover:bg-[var(--paid-bg-hover)] text-[var(--paid-on-bg)] flex items-center justify-center cursor-pointer"
             >
               <Plus className="w-6 h-6 stroke-[2.5]" />
             </button>
@@ -1624,6 +1636,12 @@ function AppContent() {
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
+                {isReports && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-[var(--paid-bg)] shadow-[0_0_8px_rgba(0,208,132,0.7)]"
+                  />
+                )}
                 <span className="nav-tab-content flex flex-col items-center justify-center gap-1">
                   <BarChart3
                     key={isReports ? 'rep-on' : 'rep-off'}
@@ -1655,6 +1673,12 @@ function AppContent() {
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
+                {isSettings && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-[var(--paid-bg)] shadow-[0_0_8px_rgba(0,208,132,0.7)]"
+                  />
+                )}
                 <span className="nav-tab-content flex flex-col items-center justify-center gap-1">
                   <Settings
                     key={isSettings ? 'set-on' : 'set-off'}

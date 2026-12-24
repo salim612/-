@@ -3,16 +3,16 @@
 
 @layer base {
   :root {
-    --surface-canvas: #F1F7F4;
+    --surface-canvas: #ECF5F0;
     --surface-card: #FFFFFF;
-    --card-gradient: linear-gradient(180deg, #FFFFFF 0%, #F5FAF7 100%);
-    --surface-sub: #E6F0EB;
-    --surface-hover: #D9E8E0;
-    --border-subtle: #CBE0D5;
-    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 8px 24px -12px rgba(8, 127, 82, 0.10);
-    --text-main: #0B1A13;
-    --text-body: #334E41;
-    --text-muted: #5D7A6C;
+    --card-gradient: linear-gradient(165deg, #FFFFFF 0%, #F4FAF7 58%, #EBF5F0 100%);
+    --surface-sub: #E3EFE9;
+    --surface-hover: #D4E6DD;
+    --border-subtle: #C3DBD0;
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 10px 26px -14px rgba(6, 122, 79, 0.14);
+    --text-main: #091912;
+    --text-body: #2E4B3E;
+    --text-muted: #547364;
     --accent-text: #067A4F;
     --accent-green: #00D084;
     --accent-green-light: #35E6A0;
@@ -21,19 +21,19 @@
     --semantic-orange: #D97706;
     --semantic-blue: #1565C0;
 
-    /* Option A: Due (বাকি) = Coral/Red, Paid (জমা) = Emerald Green, Advance (অগ্রিম) = Blue */
+    /* Due (বাকি) = Coral/Red, Paid (জমা) = Emerald Green, Advance (অগ্রিম) = Blue */
     --due-text: #C62828;
     --due-bg: #DC2626;
     --due-bg-hover: #B91C1C;
     --due-on-bg: #FFFFFF;
-    --due-soft: rgba(220, 38, 38, 0.09);
-    --due-border: rgba(220, 38, 38, 0.26);
+    --due-soft: rgba(220, 38, 38, 0.085);
+    --due-border: rgba(220, 38, 38, 0.25);
 
     --paid-text: #067A4F;
     --paid-bg: #087F52;
-    --paid-bg-hover: #065F3E;
+    --paid-bg-hover: #066341;
     --paid-on-bg: #FFFFFF;
-    --paid-soft: rgba(8, 127, 82, 0.09);
+    --paid-soft: rgba(8, 127, 82, 0.085);
     --paid-border: rgba(8, 127, 82, 0.26);
 
     --advance-text: #1565C0;
@@ -46,34 +46,34 @@
   }
 
   html.dark {
-    --surface-canvas: #070C0A;
-    --surface-card: #0F1714;
-    --card-gradient: linear-gradient(180deg, rgba(20, 32, 27, 0.94) 0%, rgba(12, 20, 17, 0.94) 100%);
-    --surface-sub: #15201B;
-    --surface-hover: #1C2B24;
-    --border-subtle: #1E3028;
-    --card-shadow: inset 0 1px 0 rgba(53, 230, 160, 0.14), 0 14px 36px -14px rgba(0, 0, 0, 0.68);
-    --text-main: #F4F9F6;
-    --text-body: #B2C5BA;
-    --text-muted: #7C9486;
+    --surface-canvas: #050907;
+    --surface-card: #0D1512;
+    --card-gradient: linear-gradient(165deg, rgba(22, 37, 31, 0.96) 0%, rgba(12, 21, 17, 0.96) 58%, rgba(8, 15, 12, 0.98) 100%);
+    --surface-sub: #131F1A;
+    --surface-hover: #1A2B24;
+    --border-subtle: #1D3128;
+    --card-shadow: inset 0 1px 0 rgba(53, 230, 160, 0.16), 0 16px 38px -16px rgba(0, 0, 0, 0.78);
+    --text-main: #F3F9F6;
+    --text-body: #B3C9BD;
+    --text-muted: #7C9688;
     --accent-text: #35E6A0;
-    --semantic-red: #FF5252;
+    --semantic-red: #FF5C5C;
     --semantic-orange: #FFB74D;
     --semantic-blue: #60A5FA;
 
-    --due-text: #FF6B6B;
+    --due-text: #FF7070;
     --due-bg: #EF5350;
     --due-bg-hover: #FF6B6B;
     --due-on-bg: #070C0A;
-    --due-soft: rgba(239, 83, 80, 0.14);
-    --due-border: rgba(239, 83, 80, 0.34);
+    --due-soft: rgba(239, 83, 80, 0.13);
+    --due-border: rgba(255, 107, 107, 0.34);
 
     --paid-text: #35E6A0;
     --paid-bg: #00D084;
     --paid-bg-hover: #35E6A0;
-    --paid-on-bg: #070C0A;
-    --paid-soft: rgba(0, 208, 132, 0.13);
-    --paid-border: rgba(0, 208, 132, 0.34);
+    --paid-on-bg: #050A08;
+    --paid-soft: rgba(0, 208, 132, 0.125);
+    --paid-border: rgba(53, 230, 160, 0.34);
 
     --advance-text: #60A5FA;
     --advance-soft: rgba(59, 130, 246, 0.14);
@@ -90,21 +90,23 @@
     font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     letter-spacing: 0.01em;
     overflow-x: hidden;
+    transition: background-color 260ms ease, color 220ms ease;
   }
 
   body {
     min-height: 100vh;
     background-image:
-      radial-gradient(ellipse 72% 45% at 15% -5%, rgba(0, 208, 132, 0.09), transparent 65%),
-      radial-gradient(ellipse 65% 45% at 90% 10%, rgba(8, 127, 82, 0.06), transparent 60%);
+      radial-gradient(ellipse 80% 45% at 12% -6%, rgba(0, 208, 132, 0.11), transparent 62%),
+      radial-gradient(ellipse 65% 42% at 92% 8%, rgba(8, 127, 82, 0.07), transparent 58%),
+      radial-gradient(ellipse 60% 40% at 50% 105%, rgba(0, 208, 132, 0.06), transparent 60%);
     background-attachment: fixed;
   }
 
   html.dark body {
     background-image:
-      radial-gradient(ellipse 75% 48% at 15% -6%, rgba(0, 208, 132, 0.13), transparent 62%),
-      radial-gradient(ellipse 65% 45% at 88% 12%, rgba(16, 185, 129, 0.08), transparent 58%),
-      radial-gradient(ellipse 70% 45% at 50% 108%, rgba(8, 127, 82, 0.10), transparent 62%);
+      radial-gradient(ellipse 82% 48% at 14% -8%, rgba(0, 208, 132, 0.17), transparent 62%),
+      radial-gradient(ellipse 65% 45% at 90% 10%, rgba(16, 185, 129, 0.10), transparent 58%),
+      radial-gradient(ellipse 75% 45% at 50% 108%, rgba(8, 127, 82, 0.13), transparent 62%);
   }
 
   input, textarea, select, button {
@@ -134,7 +136,7 @@
   .press-btn {
     position: relative;
     overflow: hidden;
-    transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), background-color 170ms ease, color 170ms ease, opacity 170ms ease;
+    transition: transform 185ms cubic-bezier(0.22, 1, 0.36, 1), background-color 170ms ease, color 170ms ease, opacity 170ms ease, box-shadow 200ms ease;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -207,7 +209,7 @@
     animation: hb-label-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  /* Bottom navigation item: NO box ripple or background flash, only icon + label animate */
+  /* Bottom navigation item: clean icon + label spring animation */
   .nav-tab-btn {
     background: transparent;
     -webkit-tap-highlight-color: transparent;
@@ -222,12 +224,20 @@
     transform: scale(0.86);
   }
 
+  .hb-plus-glow {
+    box-shadow: 0 6px 20px -4px rgba(0, 208, 132, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+
+  html.dark .hb-plus-glow {
+    box-shadow: 0 8px 24px -4px rgba(0, 208, 132, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
   .view-enter {
-    animation: hb-view-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: hb-view-enter 230ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .modal-enter {
-    animation: hb-modal-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: hb-modal-enter 230ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .backdrop-enter {
@@ -239,24 +249,51 @@
   }
 
   .stagger-item {
-    animation: hb-view-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: hb-view-enter 250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .hb-bar-rise {
+    transform-origin: bottom center;
+    animation: hb-bar-rise 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .hb-num-pop {
+    animation: hb-num-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hb-pin-dot-fill {
+    animation: hb-pin-dot-bounce 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .hb-pin-shake {
+    animation: hb-pin-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
   }
 
   /* Pure CSS subtle staggered entry for stacked dashboard sections (skips fixed modals) */
   .hb-stagger > :not(.fixed):nth-child(1) {
-    animation: hb-view-enter 250ms cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards;
+    animation: hb-view-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards;
   }
   .hb-stagger > :not(.fixed):nth-child(2) {
-    animation: hb-view-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+    animation: hb-view-enter 250ms cubic-bezier(0.22, 1, 0.36, 1) 45ms backwards;
   }
   .hb-stagger > :not(.fixed):nth-child(3) {
-    animation: hb-view-enter 270ms cubic-bezier(0.22, 1, 0.36, 1) 80ms backwards;
+    animation: hb-view-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards;
   }
   .hb-stagger > :not(.fixed):nth-child(4) {
-    animation: hb-view-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+    animation: hb-view-enter 270ms cubic-bezier(0.22, 1, 0.36, 1) 135ms backwards;
   }
   .hb-stagger > :not(.fixed):nth-child(5) {
-    animation: hb-view-enter 290ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards;
+    animation: hb-view-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards;
+  }
+
+  /* Clean single-icon date input without duplicate native indicator */
+  .hb-date-input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
   }
 }
 
@@ -360,9 +397,63 @@
   }
 }
 
+@keyframes hb-bar-rise {
+  0% {
+    opacity: 0.25;
+    transform: scaleY(0.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes hb-num-pop {
+  0% {
+    opacity: 0.68;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hb-pin-dot-bounce {
+  0% {
+    transform: scale(0.65);
+  }
+  55% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hb-pin-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .press-card,
-  .press-btn {
+  .press-btn,
+  html,
+  body {
     transition: none;
   }
   .press-card:active,
@@ -379,6 +470,10 @@
   .backdrop-enter,
   .toast-enter,
   .stagger-item,
+  .hb-bar-rise,
+  .hb-num-pop,
+  .hb-pin-dot-fill,
+  .hb-pin-shake,
   .hb-stagger > :not(.fixed) {
     animation: none !important;
   }

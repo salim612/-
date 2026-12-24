@@ -32,6 +32,7 @@ import {
 } from '../utils/formatters';
 import { useLanguage } from '../utils/i18n';
 import { compressProfilePhoto, isSafeAvatarDataUrl } from '../utils/imageUpload';
+import { AnimatedNumber } from './AnimatedNumber';
 import { CustomerAvatar } from './CustomerAvatar';
 import { SevenDayChart } from './SevenDayChart';
 
@@ -405,38 +406,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4 hb-stagger">
-      {/* Option 3: Premium Gradient Banner Card */}
+    <div className="min-h-[calc(100dvh-7.5rem)] lg:min-h-0 flex flex-col justify-between gap-3 sm:gap-4 hb-stagger">
+      {/* Premium Gradient Banner Card */}
       <button
         type="button"
         data-ripple="paid"
         onClick={openProfileModal}
         aria-label={t('প্রোফাইল দেখুন ও সম্পাদনা করুন', 'View and edit profile')}
-        className="press-card relative overflow-hidden w-full bg-[var(--surface-card)] border border-[var(--paid-border)]/70 hover:border-[var(--paid-bg)] rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer"
+        className="press-card relative overflow-hidden w-full bg-[var(--surface-card)] border border-[var(--paid-border)]/75 hover:border-[var(--paid-bg)] rounded-3xl px-4 py-3.5 sm:px-5 sm:py-4 text-left flex items-center justify-between gap-3 cursor-pointer"
       >
-        {/* Subtle emerald ambient light wash in the top-right corner */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#00D084]/20 blur-2xl"
+          className="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-[#00D084]/22 blur-2xl"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#35E6A0]/55 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#35E6A0]/65 to-transparent"
         />
 
-        <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
+        <div className="relative z-10 flex items-center gap-3.5 min-w-0 flex-1">
           <img
             src={safeOwnerPhoto}
             alt={displayShopName}
             referrerPolicy="no-referrer"
-            className="w-11 h-11 sm:w-13 sm:h-13 rounded-full object-cover ring-2 ring-[var(--paid-bg)]/60 ring-offset-2 ring-offset-[var(--surface-card)] bg-[var(--surface-sub)] shrink-0 shadow-[0_0_18px_rgba(0,208,132,0.22)]"
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover ring-2 ring-[var(--paid-bg)]/70 ring-offset-2 ring-offset-[var(--surface-card)] bg-[var(--surface-sub)] shrink-0 shadow-[0_0_20px_rgba(0,208,132,0.26)]"
           />
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-base sm:text-lg font-bold text-[var(--text-main)] tracking-tight leading-tight truncate">
+            <h1 className="text-lg sm:text-xl font-bold text-[var(--text-main)] tracking-tight leading-tight truncate">
               {displayShopName}
             </h1>
-            <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">
               {formatBanglaDate(todayYmd, true)}
             </p>
           </div>
@@ -444,30 +444,36 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <span
           aria-hidden="true"
-          className="relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--paid-soft)] border border-[var(--paid-border)] text-[var(--accent-text)] flex items-center justify-center shrink-0"
+          className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--paid-soft)] border border-[var(--paid-border)] text-[var(--accent-text)] flex items-center justify-center shrink-0"
         >
           <ChevronRight className="w-4 h-4" />
         </span>
       </button>
 
       {/* Main 2 KPI Summary Cards */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <button
           type="button"
           data-ripple="due"
           onClick={onOpenDueCustomers}
-          className="press-card bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] hover:border-[var(--due-border)] rounded-3xl p-3.5 sm:p-4 text-left cursor-pointer"
+          className="press-card relative overflow-hidden bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] hover:border-[var(--due-border)] rounded-3xl p-4 sm:p-5 text-left cursor-pointer"
         >
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-xs sm:text-sm text-[var(--text-body)]">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-[var(--due-bg)]/12 blur-xl"
+          />
+          <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs sm:text-sm font-medium text-[var(--text-body)]">
               {t('মোট পাওনা', 'Total Due')}
             </span>
             <ArrowUpRight className="w-4 h-4 text-[var(--due-text)] shrink-0" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-[var(--due-text)] tabular-nums">
-            {formatTaka(metrics.totalReceivablePoisha)}
-          </div>
-          <div className="text-[11px] text-[var(--due-text)] font-medium mt-1 flex items-center justify-between gap-1 min-w-0">
+          <AnimatedNumber
+            value={metrics.totalReceivablePoisha}
+            formatter={formatTaka}
+            className="relative z-10 block text-2xl sm:text-3xl font-bold text-[var(--due-text)] tabular-nums leading-tight"
+          />
+          <div className="relative z-10 text-xs text-[var(--due-text)] font-medium mt-1.5 flex items-center justify-between gap-1 min-w-0">
             <span className="truncate min-w-0">
               {dueCustomersCount > 0
                 ? t(
@@ -484,18 +490,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           type="button"
           data-ripple="paid"
           onClick={onOpenCustomers}
-          className="press-card bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] hover:border-[var(--paid-border)] rounded-3xl p-3.5 sm:p-4 text-left cursor-pointer"
+          className="press-card relative overflow-hidden bg-[var(--surface-card)] hover:bg-[var(--surface-sub)] border border-[var(--border-subtle)] hover:border-[var(--paid-border)] rounded-3xl p-4 sm:p-5 text-left cursor-pointer"
         >
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-xs sm:text-sm text-[var(--text-body)]">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-[var(--paid-bg)]/14 blur-xl"
+          />
+          <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs sm:text-sm font-medium text-[var(--text-body)]">
               {t('মোট কাস্টমার', 'Total Customers')}
             </span>
             <Users className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tabular-nums">
-            {formatDigits(metrics.totalCustomers)} {t('জন', 'Customers')}
+          <div className="relative z-10 text-2xl sm:text-3xl font-bold text-[var(--text-main)] tabular-nums leading-tight">
+            <AnimatedNumber
+              value={metrics.totalCustomers}
+              formatter={(v) => formatDigits(v)}
+            />{' '}
+            {t('জন', 'Customers')}
           </div>
-          <div className="text-[11px] text-[var(--accent-text)] font-medium mt-1 flex items-center justify-between gap-1 min-w-0">
+          <div className="relative z-10 text-xs text-[var(--accent-text)] font-medium mt-1.5 flex items-center justify-between gap-1 min-w-0">
             <span className="truncate min-w-0">{t('তালিকা দেখুন', 'View list')}</span>
             <ChevronRight className="w-3.5 h-3.5 shrink-0" />
           </div>
@@ -503,33 +517,39 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* আজকের হিসাব */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-3.5 sm:p-4 space-y-2.5">
+      <div className="relative overflow-hidden bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-4 sm:p-5 space-y-3">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#35E6A0]/35 to-transparent"
+        />
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-[var(--text-main)]">
+          <h2 className="text-base sm:text-lg font-bold text-[var(--text-main)]">
             {t('আজকের হিসাব', "Today's Summary")}
           </h2>
-          <span className="text-[11px] text-[var(--text-muted)]">
+          <span className="text-[11px] sm:text-xs text-[var(--text-muted)]">
             {t('বিস্তারিত দেখতে ট্যাপ করুন', 'Tap to view breakdown')}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             data-ripple="due"
             onClick={() => setTodayModalType('BAKI')}
-            className="press-card bg-[var(--due-soft)] hover:brightness-95 dark:hover:brightness-110 rounded-xl p-3 sm:p-3.5 text-left cursor-pointer"
+            className="press-card bg-[var(--due-soft)] hover:brightness-95 dark:hover:brightness-110 border border-[var(--due-border)]/45 rounded-2xl p-3.5 sm:p-4 text-left cursor-pointer"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-medium text-[var(--due-text)]">
+              <span className="text-xs sm:text-sm font-medium text-[var(--due-text)]">
                 {t('আজকের বাকি', "Today's Due")}
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--due-text)] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[var(--due-text)] shrink-0" />
             </div>
-            <div className="text-lg sm:text-xl font-bold text-[var(--due-text)] tabular-nums mt-1">
-              {formatTaka(metrics.todayBakiPoisha)}
-            </div>
-            <div className="text-[11px] text-[var(--text-body)] mt-0.5">
+            <AnimatedNumber
+              value={metrics.todayBakiPoisha}
+              formatter={formatTaka}
+              className="block text-xl sm:text-2xl font-bold text-[var(--due-text)] tabular-nums mt-1.5 leading-tight"
+            />
+            <div className="text-[11px] sm:text-xs text-[var(--text-body)] mt-1">
               {todayBakiList.length > 0
                 ? t(
                     `${formatDigits(todayBakiList.length)} জন কাস্টমার`,
@@ -543,18 +563,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             type="button"
             data-ripple="paid"
             onClick={() => setTodayModalType('JOMA')}
-            className="press-card bg-[var(--paid-soft)] hover:brightness-95 dark:hover:brightness-110 rounded-xl p-3 sm:p-3.5 text-left cursor-pointer"
+            className="press-card bg-[var(--paid-soft)] hover:brightness-95 dark:hover:brightness-110 border border-[var(--paid-border)]/45 rounded-2xl p-3.5 sm:p-4 text-left cursor-pointer"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-medium text-[var(--paid-text)]">
+              <span className="text-xs sm:text-sm font-medium text-[var(--paid-text)]">
                 {t('আজকের জমা', "Today's Paid")}
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--paid-text)] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[var(--paid-text)] shrink-0" />
             </div>
-            <div className="text-lg sm:text-xl font-bold text-[var(--paid-text)] tabular-nums mt-1">
-              {formatTaka(metrics.todayJomaPoisha)}
-            </div>
-            <div className="text-[11px] text-[var(--text-body)] mt-0.5">
+            <AnimatedNumber
+              value={metrics.todayJomaPoisha}
+              formatter={formatTaka}
+              className="block text-xl sm:text-2xl font-bold text-[var(--paid-text)] tabular-nums mt-1.5 leading-tight"
+            />
+            <div className="text-[11px] sm:text-xs text-[var(--text-body)] mt-1">
               {todayJomaList.length > 0
                 ? t(
                     `${formatDigits(todayJomaList.length)} জন কাস্টমার`,
@@ -566,18 +588,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Collection Progress Bar */}
-        <div className="pt-0.5 space-y-1">
+        <div className="pt-0.5 space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-[var(--text-body)] font-medium">
               {isEn ? collectionStats.labelEn : collectionStats.labelBn}
             </span>
-            <span className="font-bold text-[var(--paid-text)] tabular-nums">
-              {formatDigits(collectionStats.ratePct)}%
-            </span>
+            <AnimatedNumber
+              value={collectionStats.ratePct}
+              formatter={(v) => `${formatDigits(v)}%`}
+              className="font-bold text-[var(--paid-text)] tabular-nums"
+            />
           </div>
-          <div className="h-2 w-full rounded-full bg-[var(--surface-sub)] overflow-hidden">
+          <div className="h-2.5 w-full rounded-full bg-[var(--surface-sub)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#087F52] to-[#35E6A0] transition-all duration-300"
+              className="h-full rounded-full bg-gradient-to-r from-[#087F52] via-[#00D084] to-[#35E6A0] shadow-[0_0_12px_rgba(0,208,132,0.4)] transition-all duration-500 ease-out"
               style={{ width: `${collectionStats.ratePct}%` }}
             />
           </div>
