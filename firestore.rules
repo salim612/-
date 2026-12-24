@@ -1,0 +1,406 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAvatarUrl(val) {
+      return val is string && val.size() <= 25000 && (
+        val == '' || val.matches('^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+      );
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'lxsalimchowdury@gmail.com'
+      );
+    }
+
+    function isActiveUserAccount(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.accountStatus == 'active';
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidAdminMarker(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) && data.uid == uid &&
+        data.email is string && data.email.size() <= 150 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+          'requireSubscriptionForUse', 'lifetimePriceText', 'paymentInstructions',
+          'adsEnabled', 'adTitle', 'adDescription', 'adCtaText', 'adTargetUrl',
+          'adMobBannerId', 'adMobInterstitialId', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'requireSubscriptionForUse', 'lifetimePriceText', 'paymentInstructions',
+          'adsEnabled', 'adTitle', 'adDescription', 'adCtaText', 'adTargetUrl',
+          'adMobBannerId', 'adMobInterstitialId', 'updatedAt',
+          'latestAppVersion', 'updateDownloadUrl', 'updateReleaseNotes', 'forceUpdate'
+        ]) &&
+        data.requireSubscriptionForUse is bool &&
+        data.lifetimePriceText is string && data.lifetimePriceText.size() <= 100 &&
+        data.paymentInstructions is string && data.paymentInstructions.size() <= 500 &&
+        data.adsEnabled is bool &&
+        data.adTitle is string && data.adTitle.size() <= 120 &&
+        data.adDescription is string && data.adDescription.size() <= 300 &&
+        data.adCtaText is string && data.adCtaText.size() <= 60 &&
+        data.adTargetUrl is string && data.adTargetUrl.size() <= 300 &&
+        data.adMobBannerId is string && data.adMobBannerId.size() <= 120 &&
+        data.adMobInterstitialId is string && data.adMobInterstitialId.size() <= 120 &&
+        (!('latestAppVersion' in data) || (
+          data.latestAppVersion is string &&
+          data.latestAppVersion.size() >= 5 &&
+          data.latestAppVersion.size() <= 24 &&
+          data.latestAppVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$')
+        )) &&
+        (!('updateDownloadUrl' in data) || (
+          data.updateDownloadUrl is string &&
+          data.updateDownloadUrl.size() <= 500 &&
+          (data.updateDownloadUrl == '' || data.updateDownloadUrl.matches('^https?:\\/\\/.+$'))
+        )) &&
+        (!('updateReleaseNotes' in data) || (
+          data.updateReleaseNotes is string &&
+          data.updateReleaseNotes.size() <= 500
+        )) &&
+        (!('forceUpdate' in data) || data.forceUpdate is bool) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'shopName',
+          'subscriptionStatus', 'accountStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'shopName', 'phone', 'photoDataUrl',
+          'subscriptionStatus', 'accountStatus', 'activatedByCode', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) && data.uid == userId &&
+        data.displayName is string && data.displayName.size() <= 100 &&
+        data.email is string && data.email.size() <= 150 &&
+        data.shopName is string && data.shopName.size() <= 120 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        (!('photoDataUrl' in data) || isValidAvatarUrl(data.photoDataUrl)) &&
+        data.subscriptionStatus in ['free', 'lifetime'] &&
+        data.accountStatus in ['active', 'blocked'] &&
+        (!('activatedByCode' in data) || (data.activatedByCode is string && data.activatedByCode.size() <= 64)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidActivationCode(data, codeId) {
+      return data.keys().hasAll([
+          'code', 'used', 'usedByUid', 'usedByEmail', 'createdByUid', 'note', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'code', 'used', 'usedByUid', 'usedByEmail', 'createdByUid', 'note', 'createdAt', 'usedAt'
+        ]) &&
+        isValidId(data.code) && data.code == codeId &&
+        data.used is bool &&
+        data.usedByUid is string && data.usedByUid.size() <= 128 &&
+        data.usedByEmail is string && data.usedByEmail.size() <= 150 &&
+        isValidId(data.createdByUid) &&
+        data.note is string && data.note.size() <= 120 &&
+        data.createdAt is timestamp &&
+        (!('usedAt' in data) || data.usedAt is timestamp);
+    }
+
+    function isValidSubscriptionRequest(data, reqId) {
+      return data.keys().hasAll([
+          'id', 'uid', 'email', 'displayName', 'paymentMethod',
+          'senderPhone', 'trxId', 'amountText', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'uid', 'email', 'displayName', 'paymentMethod',
+          'senderPhone', 'trxId', 'amountText', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == reqId &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() <= 150 &&
+        data.displayName is string && data.displayName.size() <= 100 &&
+        data.paymentMethod in ['bKash', 'Nagad', 'Rocket', 'Bank', 'Other'] &&
+        data.senderPhone is string && data.senderPhone.size() >= 6 && data.senderPhone.size() <= 30 &&
+        data.trxId is string && data.trxId.size() >= 3 && data.trxId.size() <= 80 &&
+        data.amountText is string && data.amountText.size() <= 40 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.adminNote is string && data.adminNote.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidLedgerCustomer(data, userId, customerId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'phone', 'address', 'createdAt', 'updatedAt', 'archived'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'phone', 'address', 'photoDataUrl', 'dueDate', 'createdAt', 'updatedAt', 'archived'
+        ]) &&
+        isValidId(data.id) && data.id == customerId &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() <= 30 &&
+        data.address is string && data.address.size() <= 240 &&
+        (!('photoDataUrl' in data) || isValidAvatarUrl(data.photoDataUrl)) &&
+        (!('dueDate' in data) || (data.dueDate is string && data.dueDate.size() <= 16 && (data.dueDate == '' || data.dueDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))) &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        data.updatedAt is string && data.updatedAt.size() <= 40 &&
+        data.archived is bool;
+    }
+
+    function isValidLedgerTransaction(data, userId, txnId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'customerId', 'type', 'amountPoisha',
+          'transactionDate', 'createdTimestamp', 'updatedTimestamp', 'description', 'status'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'customerId', 'type', 'amountPoisha',
+          'transactionDate', 'createdTimestamp', 'updatedTimestamp', 'description', 'status'
+        ]) &&
+        isValidId(data.id) && data.id == txnId &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        isValidId(data.customerId) &&
+        data.type in ['BAKI', 'JOMA'] &&
+        data.amountPoisha is int && data.amountPoisha > 0 && data.amountPoisha <= 100000000000 &&
+        data.transactionDate is string && data.transactionDate.size() == 10 &&
+        data.transactionDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.createdTimestamp is string && data.createdTimestamp.size() <= 40 &&
+        data.updatedTimestamp is string && data.updatedTimestamp.size() <= 40 &&
+        data.description is string && data.description.size() <= 300 &&
+        data.status in ['ACTIVE', 'EDITED', 'CANCELLED'];
+    }
+
+    function isValidLedgerAudit(data, userId, auditId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'transactionId', 'customerId', 'action',
+          'oldAmountPoisha', 'newAmountPoisha', 'oldDate', 'newDate',
+          'oldDescription', 'newDescription', 'oldStatus', 'newStatus',
+          'reason', 'changedTimestamp', 'changedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'transactionId', 'customerId', 'action',
+          'oldAmountPoisha', 'newAmountPoisha', 'oldDate', 'newDate',
+          'oldDescription', 'newDescription', 'oldStatus', 'newStatus',
+          'reason', 'changedTimestamp', 'changedBy'
+        ]) &&
+        isValidId(data.id) && data.id == auditId &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        isValidId(data.transactionId) &&
+        isValidId(data.customerId) &&
+        data.action in ['EDIT', 'CANCEL'] &&
+        data.oldAmountPoisha is int && data.oldAmountPoisha > 0 &&
+        data.newAmountPoisha is int && data.newAmountPoisha > 0 &&
+        data.oldDate is string && data.oldDate.size() <= 16 &&
+        data.newDate is string && data.newDate.size() <= 16 &&
+        data.oldDescription is string && data.oldDescription.size() <= 300 &&
+        data.newDescription is string && data.newDescription.size() <= 300 &&
+        data.oldStatus in ['ACTIVE', 'EDITED', 'CANCELLED'] &&
+        data.newStatus in ['ACTIVE', 'EDITED', 'CANCELLED'] &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 300 &&
+        data.changedTimestamp is string && data.changedTimestamp.size() <= 40 &&
+        data.changedBy is string && data.changedBy.size() <= 100;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Admins marker collection
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(uid) && isValidAdminMarker(incoming(), uid);
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // 2. Global App Config (Monetization, Pricing, Ads)
+    match /appConfig/{configId} {
+      allow get: if isVerifiedUser() && isValidId(configId) && configId == 'global';
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(configId) && configId == 'global' && isValidAppConfig(incoming());
+      allow delete: if false;
+    }
+
+    // 3. Users Profile & Subscription Status
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      // Create: Owner starts strictly as 'free' + 'active' (unless Admin)
+      allow create: if isVerifiedUser() && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().subscriptionStatus == 'free' &&
+            incoming().accountStatus == 'active'
+          )
+        );
+
+      // Update: Tiered Actions + Atomic Code Redemption
+      allow update: if isVerifiedUser() && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt && (
+          // Tier 1: Admin can manage subscriptionStatus & accountStatus
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'subscriptionStatus', 'accountStatus', 'shopName', 'displayName', 'phone', 'photoDataUrl', 'activatedByCode', 'updatedAt'
+            ])
+          ) ||
+          // Tier 2 Action A: Owner edits profile info only
+          (isOwner(userId) &&
+            existing().accountStatus == 'active' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'shopName', 'phone', 'photoDataUrl', 'updatedAt'])
+          ) ||
+          // Tier 2 Action B: Owner redeems a valid unused Activation Code atomically
+          (isOwner(userId) &&
+            existing().accountStatus == 'active' &&
+            existing().subscriptionStatus == 'free' &&
+            incoming().subscriptionStatus == 'lifetime' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['subscriptionStatus', 'activatedByCode', 'updatedAt']) &&
+            isValidId(incoming().activatedByCode) &&
+            exists(/databases/$(database)/documents/activationCodes/$(incoming().activatedByCode)) &&
+            get(/databases/$(database)/documents/activationCodes/$(incoming().activatedByCode)).data.used == false &&
+            getAfter(/databases/$(database)/documents/activationCodes/$(incoming().activatedByCode)).data.used == true &&
+            getAfter(/databases/$(database)/documents/activationCodes/$(incoming().activatedByCode)).data.usedByUid == request.auth.uid
+          )
+        );
+
+      allow delete: if false;
+
+      // 3a. User Customers Subcollection (Master Gate: Parent user active)
+      match /customers/{customerId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(customerId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(customerId) &&
+          isActiveUserAccount(userId) &&
+          isValidLedgerCustomer(incoming(), userId, customerId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(customerId) &&
+          isActiveUserAccount(userId) &&
+          isValidLedgerCustomer(incoming(), userId, customerId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'photoDataUrl', 'dueDate', 'archived', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(customerId) &&
+          isActiveUserAccount(userId);
+      }
+
+      // 3b. User Transactions Subcollection
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(transactionId) &&
+          isActiveUserAccount(userId) &&
+          isValidLedgerTransaction(incoming(), userId, transactionId) &&
+          existsAfter(/databases/$(database)/documents/users/$(userId)/customers/$(incoming().customerId));
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(transactionId) &&
+          isActiveUserAccount(userId) &&
+          isValidLedgerTransaction(incoming(), userId, transactionId) &&
+          existing().status != 'CANCELLED' &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().customerId == existing().customerId &&
+          incoming().type == existing().type &&
+          incoming().createdTimestamp == existing().createdTimestamp &&
+          incoming().status in ['EDITED', 'CANCELLED'] &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'amountPoisha', 'transactionDate', 'description', 'status', 'updatedTimestamp'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(transactionId) &&
+          isActiveUserAccount(userId) &&
+          !existsAfter(/databases/$(database)/documents/users/$(userId)/customers/$(existing().customerId));
+      }
+
+      // 3c. User Audit History Subcollection (Immutable except cascade delete with parent customer)
+      match /auditHistory/{auditId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(auditId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(auditId) &&
+          isActiveUserAccount(userId) &&
+          isValidLedgerAudit(incoming(), userId, auditId) &&
+          existsAfter(/databases/$(database)/documents/users/$(userId)/transactions/$(incoming().transactionId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(auditId) &&
+          isActiveUserAccount(userId) &&
+          !existsAfter(/databases/$(database)/documents/users/$(userId)/customers/$(existing().customerId));
+      }
+    }
+
+    // 4. Activation Codes (Admin manages; verified users can atomically redeem unused code)
+    match /activationCodes/{codeId} {
+      allow get: if isVerifiedUser() && isValidId(codeId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(codeId) &&
+        isValidActivationCode(incoming(), codeId) &&
+        incoming().createdAt == request.time &&
+        incoming().used == false;
+      allow update: if isVerifiedUser() && isValidId(codeId) &&
+        isValidActivationCode(incoming(), codeId) &&
+        incoming().code == existing().code &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() || (
+            existing().used == false &&
+            incoming().used == true &&
+            incoming().usedByUid == request.auth.uid &&
+            incoming().usedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['used', 'usedByUid', 'usedByEmail', 'usedAt']) &&
+            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionStatus == 'lifetime'
+          )
+        );
+      allow delete: if isAdmin() && isValidId(codeId);
+    }
+
+    // 5. Subscription Requests (User submits payment TrxID; Admin approves/rejects)
+    match /subscriptionRequests/{requestId} {
+      allow get: if isVerifiedUser() && isValidId(requestId) && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(requestId) &&
+        isValidSubscriptionRequest(incoming(), requestId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(requestId) &&
+        isValidSubscriptionRequest(incoming(), requestId) &&
+        incoming().id == existing().id &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        existing().status == 'pending' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+  }
+}

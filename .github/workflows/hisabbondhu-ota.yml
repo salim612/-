@@ -1,0 +1,61 @@
+name: Publish HisabBondhu OTA Update
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ota-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build HisabBondhu OTA Web Bundle
+        id: meta
+        run: |
+          if [ -f web/package.json ]; then
+            TARGET_DIR="web"
+            VER_FILE="web/src/utils/appVersion.ts"
+          elif [ -f package.json ]; then
+            TARGET_DIR="."
+            VER_FILE="src/utils/appVersion.ts"
+          else
+            echo "No package.json found"
+            exit 1
+          fi
+
+          VERSION=$(grep -oE "CURRENT_APP_VERSION\s*=\s*'[^']+'" "$VER_FILE" | sed -E "s/.*'([^']+)'.*/\1/" || true)
+          if [ -z "$VERSION" ]; then
+            VERSION="2.4.0"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          ROOT_DIR=$(pwd)
+          cd "$TARGET_DIR"
+          npm install --legacy-peer-deps --no-audit --no-fund
+          DISABLE_PWA=true npm run build
+          test -f dist/index.html
+
+          rm -f "$ROOT_DIR/HisabBondhu-OTA.zip"
+          (cd dist && zip -r "$ROOT_DIR/HisabBondhu-OTA.zip" .)
+          cd "$ROOT_DIR"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HisabBondhu-v${{ steps.meta.outputs.version }}-OTA-Bundle
+          path: HisabBondhu-OTA.zip
+      - name: Publish GitHub Release for Direct In-App Update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.meta.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" HisabBondhu-OTA.zip --clobber
+          else
+            gh release create "$TAG" HisabBondhu-OTA.zip --title "HisabBondhu $TAG (In-App Update)" --notes "Direct In-App OTA Update Bundle for HisabBondhu $TAG" --latest
+          fi

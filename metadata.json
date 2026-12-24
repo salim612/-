@@ -1,0 +1,6 @@
+{
+  "name": "MyBakiKhata – আমার বাকি খাতা",
+  "description": "দোকান ও ব্যক্তিগত ব্যবসার কাস্টমারদের বাকি, জমা, পাওনা, অগ্রিম এবং অডিট হিসাব সংরক্ষণের সম্পূর্ণ অফলাইন অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

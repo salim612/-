@@ -1,0 +1,436 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --surface-canvas: #F1F7F4;
+    --surface-card: #FFFFFF;
+    --card-gradient: linear-gradient(180deg, #FFFFFF 0%, #F5FAF7 100%);
+    --surface-sub: #E6F0EB;
+    --surface-hover: #D9E8E0;
+    --border-subtle: #CBE0D5;
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 8px 24px -12px rgba(8, 127, 82, 0.10);
+    --text-main: #0B1A13;
+    --text-body: #334E41;
+    --text-muted: #5D7A6C;
+    --accent-text: #067A4F;
+    --accent-green: #00D084;
+    --accent-green-light: #35E6A0;
+    --accent-green-dark: #087F52;
+    --semantic-red: #DC2626;
+    --semantic-orange: #D97706;
+    --semantic-blue: #1565C0;
+
+    /* Option A: Due (বাকি) = Coral/Red, Paid (জমা) = Emerald Green, Advance (অগ্রিম) = Blue */
+    --due-text: #C62828;
+    --due-bg: #DC2626;
+    --due-bg-hover: #B91C1C;
+    --due-on-bg: #FFFFFF;
+    --due-soft: rgba(220, 38, 38, 0.09);
+    --due-border: rgba(220, 38, 38, 0.26);
+
+    --paid-text: #067A4F;
+    --paid-bg: #087F52;
+    --paid-bg-hover: #065F3E;
+    --paid-on-bg: #FFFFFF;
+    --paid-soft: rgba(8, 127, 82, 0.09);
+    --paid-border: rgba(8, 127, 82, 0.26);
+
+    --advance-text: #1565C0;
+    --advance-soft: rgba(21, 101, 192, 0.09);
+    --advance-border: rgba(21, 101, 192, 0.26);
+
+    --warn-text: #B45309;
+    --warn-soft: rgba(217, 119, 6, 0.11);
+    --warn-border: rgba(217, 119, 6, 0.28);
+  }
+
+  html.dark {
+    --surface-canvas: #070C0A;
+    --surface-card: #0F1714;
+    --card-gradient: linear-gradient(180deg, rgba(20, 32, 27, 0.94) 0%, rgba(12, 20, 17, 0.94) 100%);
+    --surface-sub: #15201B;
+    --surface-hover: #1C2B24;
+    --border-subtle: #1E3028;
+    --card-shadow: inset 0 1px 0 rgba(53, 230, 160, 0.14), 0 14px 36px -14px rgba(0, 0, 0, 0.68);
+    --text-main: #F4F9F6;
+    --text-body: #B2C5BA;
+    --text-muted: #7C9486;
+    --accent-text: #35E6A0;
+    --semantic-red: #FF5252;
+    --semantic-orange: #FFB74D;
+    --semantic-blue: #60A5FA;
+
+    --due-text: #FF6B6B;
+    --due-bg: #EF5350;
+    --due-bg-hover: #FF6B6B;
+    --due-on-bg: #070C0A;
+    --due-soft: rgba(239, 83, 80, 0.14);
+    --due-border: rgba(239, 83, 80, 0.34);
+
+    --paid-text: #35E6A0;
+    --paid-bg: #00D084;
+    --paid-bg-hover: #35E6A0;
+    --paid-on-bg: #070C0A;
+    --paid-soft: rgba(0, 208, 132, 0.13);
+    --paid-border: rgba(0, 208, 132, 0.34);
+
+    --advance-text: #60A5FA;
+    --advance-soft: rgba(59, 130, 246, 0.14);
+    --advance-border: rgba(96, 165, 250, 0.36);
+
+    --warn-text: #FFB74D;
+    --warn-soft: rgba(255, 183, 77, 0.13);
+    --warn-border: rgba(255, 183, 77, 0.34);
+  }
+
+  html, body {
+    background-color: var(--surface-canvas);
+    color: var(--text-main);
+    font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    letter-spacing: 0.01em;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 72% 45% at 15% -5%, rgba(0, 208, 132, 0.09), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 90% 10%, rgba(8, 127, 82, 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  html.dark body {
+    background-image:
+      radial-gradient(ellipse 75% 48% at 15% -6%, rgba(0, 208, 132, 0.13), transparent 62%),
+      radial-gradient(ellipse 65% 45% at 88% 12%, rgba(16, 185, 129, 0.08), transparent 58%),
+      radial-gradient(ellipse 70% 45% at 50% 108%, rgba(8, 127, 82, 0.10), transparent 62%);
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  /* Global Soft Emerald Depth card gradient & mint top-edge glow */
+  [class*="bg-[var(--surface-card)]"] {
+    background-image: var(--card-gradient);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* Tactile spring press feedback for interactive cards & buttons */
+  .press-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, border-color 200ms ease, filter 200ms ease, box-shadow 220ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .press-card:active {
+    transform: scale(0.968);
+  }
+
+  .press-btn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), background-color 170ms ease, color 170ms ease, opacity 170ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .press-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  /* Non-invasive clipped container for the surface light wave */
+  .hb-ripple-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 1;
+  }
+
+  /* Layer 1: Feathered luminous light wave radiating from exact tap coordinate */
+  .hb-ripple-dot {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--ripple-color, rgba(255, 255, 255, 0.2)) 0%, transparent 70%);
+    transform: scale(0);
+    opacity: 0.95;
+    animation: hb-ripple-wave 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  /* Layer 2: Crisp 2px border-only mask enclosing an expanding edge light wave */
+  .hb-ripple-border {
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    z-index: 2;
+  }
+
+  .hb-ripple-edge-wave {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(
+      circle,
+      transparent 16%,
+      var(--ripple-edge-color, rgba(53, 230, 160, 0.92)) 52%,
+      transparent 72%
+    );
+    transform: scale(0);
+    opacity: 0;
+    animation: hb-edge-sweep 640ms cubic-bezier(0.14, 0.95, 0.28, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  .nav-icon-pop {
+    animation: hb-icon-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .nav-label-pop {
+    animation: hb-label-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Bottom navigation item: NO box ripple or background flash, only icon + label animate */
+  .nav-tab-btn {
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 180ms ease;
+  }
+
+  .nav-tab-btn .nav-tab-content {
+    transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-tab-btn:active .nav-tab-content {
+    transform: scale(0.86);
+  }
+
+  .view-enter {
+    animation: hb-view-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-enter {
+    animation: hb-modal-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .backdrop-enter {
+    animation: hb-backdrop-enter 180ms ease-out;
+  }
+
+  .toast-enter {
+    animation: hb-toast-enter 230ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stagger-item {
+    animation: hb-view-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* Pure CSS subtle staggered entry for stacked dashboard sections (skips fixed modals) */
+  .hb-stagger > :not(.fixed):nth-child(1) {
+    animation: hb-view-enter 250ms cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards;
+  }
+  .hb-stagger > :not(.fixed):nth-child(2) {
+    animation: hb-view-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+  }
+  .hb-stagger > :not(.fixed):nth-child(3) {
+    animation: hb-view-enter 270ms cubic-bezier(0.22, 1, 0.36, 1) 80ms backwards;
+  }
+  .hb-stagger > :not(.fixed):nth-child(4) {
+    animation: hb-view-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+  }
+  .hb-stagger > :not(.fixed):nth-child(5) {
+    animation: hb-view-enter 290ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards;
+  }
+}
+
+@keyframes hb-ripple-wave {
+  0% {
+    transform: scale(0);
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hb-edge-sweep {
+  0% {
+    transform: scale(0.08);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.04);
+    opacity: 0;
+  }
+}
+
+@keyframes hb-icon-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hb-label-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  55% {
+    transform: scale(1.09);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes hb-view-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hb-modal-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hb-backdrop-enter {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes hb-toast-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-card,
+  .press-btn {
+    transition: none;
+  }
+  .press-card:active,
+  .press-btn:active:not(:disabled),
+  .nav-tab-btn:active .nav-tab-content {
+    transform: none;
+  }
+  .hb-ripple-dot,
+  .hb-ripple-edge-wave,
+  .nav-icon-pop,
+  .nav-label-pop,
+  .view-enter,
+  .modal-enter,
+  .backdrop-enter,
+  .toast-enter,
+  .stagger-item,
+  .hb-stagger > :not(.fixed) {
+    animation: none !important;
+  }
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', 'Noto Sans Bengali', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-green);
+}
+
+/* Safe area padding for mobile top & bottom nav */
+.pt-safe {
+  padding-top: max(0.5rem, calc(max(env(safe-area-inset-top, 0px), var(--android-safe-top, 0px)) + 0.125rem));
+}
+
+.pb-safe {
+  padding-bottom: max(0.35rem, max(env(safe-area-inset-bottom, 0px), var(--android-safe-bottom, 0px)));
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
